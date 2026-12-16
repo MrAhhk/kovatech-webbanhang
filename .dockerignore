@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.git/
+.gitignore
+*.db
+*.db-shm
+*.db-wal
+*.user
+*.suo
+Dockerfile*
+docker-compose*
+README.md

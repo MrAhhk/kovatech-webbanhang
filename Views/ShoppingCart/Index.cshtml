@@ -1,0 +1,82 @@
+@model ShoppingCart
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<h2 class="h4 mb-3">Giỏ hàng của bạn</h2>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-warning">@err</div>
+}
+
+@if (!Model.Items.Any())
+{
+    <div class="card border p-4 text-center">
+        <p class="text-secondary mb-3">Giỏ hàng hiện đang trống</p>
+        <div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th style="width:150px;">Số lượng</th>
+                    <th class="text-end">Thành tiền</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@(item.ImageUrl ?? "/images/no-image.png")" alt="@item.ProductName" width="56" class="rounded" style="aspect-ratio:3/2;object-fit:cover;" />
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId" class="text-decoration-none fw-medium">@item.ProductName</a>
+                            </div>
+                        </td>
+                        <td class="text-end font-monospace">@item.Price.ToVnd()</td>
+                        <td>
+                            <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="form-control form-control-sm" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Lưu</button>
+                            </form>
+                        </td>
+                        <td class="text-end font-monospace fw-semibold">@item.Subtotal.ToVnd()</td>
+                        <td class="text-end">
+                            <form asp-action="RemoveFromCart" method="post" class="d-inline">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+        <form asp-action="ClearCart" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Xóa toàn bộ giỏ</button>
+        </form>
+        <div class="text-end">
+            <p class="mb-2">Tổng cộng: <strong class="fs-5"><price value="@Model.TotalPrice"></price></strong></p>
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Mua thêm</a>
+                <a asp-action="Checkout" class="btn btn-primary">Tiến hành đặt hàng</a>
+            </div>
+        </div>
+    </div>
+}

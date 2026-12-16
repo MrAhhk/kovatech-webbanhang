@@ -1,0 +1,28 @@
+@model Product
+
+<article class="product-card">
+    <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id">
+        <img src="@(Model.ImageUrl ?? "/images/no-image.png")" alt="@Model.Name" loading="lazy" />
+    </a>
+    <div class="d-flex justify-content-between align-items-center mt-2 small text-secondary">
+        <span class="badge-verified">Chính hãng</span>
+        <span>@Model.Category?.Name · Còn @Model.StockQuantity</span>
+    </div>
+    <h3>
+        <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-reset">
+            @Model.Name
+        </a>
+    </h3>
+    <p class="desc">@Model.Description</p>
+    <p class="mb-2"><price value="@Model.Price"></price></p>
+    <div class="d-grid gap-2" style="grid-template-columns:1fr auto;">
+        <form asp-controller="ShoppingCart" asp-action="AddToCart" method="post">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <button type="submit" class="btn-buy w-100">
+                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                Thêm vào giỏ
+            </button>
+        </form>
+        <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center">Chi tiết</a>
+    </div>
+</article>

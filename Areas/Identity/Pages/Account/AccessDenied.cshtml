@@ -1,0 +1,9 @@
+@page
+@{
+    ViewData["Title"] = "Từ chối truy cập";
+}
+<div class="alert alert-danger">
+    <h2 class="h5">Không có quyền truy cập</h2>
+    <p class="mb-2">Tài khoản của bạn không có quyền truy cập vào khu vực này.</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-danger btn-sm">Quay về trang chủ</a>
+</div>

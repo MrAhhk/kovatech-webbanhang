@@ -1,0 +1,161 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Đặt hàng";
+}
+
+<h2 class="h4 mb-3">Thông tin đặt hàng</h2>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <form asp-action="Checkout" method="post" class="card border p-3 p-md-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="ShippingAddress" class="form-label"></label>
+                <input asp-for="ShippingAddress" class="form-control" />
+                <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CouponCode" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="CouponCode" class="form-control" placeholder="Nhập GIAM10 hoặc TECH20" />
+                    <a class="btn btn-outline-secondary"
+                       href="@Url.Action("Checkout", "ShoppingCart")"
+                       onclick="this.href='@Url.Action("Checkout", "ShoppingCart")?couponCode=' + encodeURIComponent(document.getElementById('CouponCode').value);">Áp dụng mã</a>
+                </div>
+                @if (TempData["CouponError"] is string cErr)
+                {
+                    <div class="text-danger small mt-1">@cErr</div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PaymentMethod" class="form-label"></label>
+                <div class="btn-group w-100 mb-2" role="group" aria-label="Chọn phương thức thanh toán">
+                    <input type="radio" class="btn-check" name="PaymentMethod" id="payCard" value="Card" checked="@(Model.PaymentMethod == "Card")" />
+                    <label class="btn btn-outline-secondary" for="payCard">Thẻ quốc tế</label>
+
+                    <input type="radio" class="btn-check" name="PaymentMethod" id="payQr" value="VietQR" checked="@(Model.PaymentMethod == "VietQR")" />
+                    <label class="btn btn-outline-secondary" for="payQr">VietQR</label>
+
+                    <input type="radio" class="btn-check" name="PaymentMethod" id="payCod" value="COD" checked="@(Model.PaymentMethod == "COD")" />
+                    <label class="btn btn-outline-secondary" for="payCod">COD</label>
+                </div>
+
+                <div id="mvcCardBox" class="p-3 rounded border bg-body-tertiary">
+                    <div class="mb-2">
+                        <input id="mvcCardNumber" type="text" inputmode="numeric" maxlength="19" class="form-control font-monospace" placeholder="4532 8910 2345 6789" aria-label="Số thẻ" />
+                    </div>
+                    <div class="mb-2">
+                        <input id="mvcCardHolder" type="text" class="form-control" placeholder="NGUYEN MINH ANH" aria-label="Tên chủ thẻ" />
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input id="mvcCardExpiry" type="text" inputmode="numeric" maxlength="5" class="form-control font-monospace" placeholder="MM/YY" aria-label="Ngày hết hạn" />
+                        </div>
+                        <div class="col-6">
+                            <input id="mvcCardCvv" type="password" inputmode="numeric" maxlength="4" class="form-control font-monospace" placeholder="CVV" aria-label="CVV" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mvcQrBox" class="p-3 rounded border bg-body-tertiary d-none">
+                    <div class="d-flex gap-3 align-items-center">
+                        <svg width="84" height="84" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" class="bg-white p-1 rounded border flex-shrink-0">
+                            <rect width="21" height="21" fill="#fff" />
+                            <path d="M1 1h7v7H1zM2 2v5h5V2zM3 3h3v3H3zM13 1h7v7h-7zM14 2v5h5V2zM15 3h3v3h-3zM1 13h7v7H1zM2 14v5h5v-5zM3 15h3v3H3z" fill="#111827" />
+                            <path d="M9 2h1v2H9zM11 3h1v3h-1zM9 6h3v1H9zM2 9h3v1H2zM6 9h2v2H6zM9 9h3v3H9zM13 9h2v1h-2zM16 9h3v2h-3zM10 13h2v2h-2zM13 12h3v1h-3zM17 13h2v3h-2zM12 16h3v2h-3zM16 17h3v2h-3zM9 17h2v3H9z" fill="#111827" />
+                        </svg>
+                        <div class="small">
+                            <div>Ngân hàng: <strong>Vietcombank</strong></div>
+                            <div>Số TK: <strong class="font-monospace">1029 8845 6789</strong></div>
+                            <div>Chủ TK: <strong>CONG TY KOVATECH</strong></div>
+                            <div>Số tiền: <strong class="font-monospace">@Model.FinalTotal.ToVnd()</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mvcCodBox" class="p-3 rounded border bg-body-tertiary small text-secondary d-none">
+                    Thanh toán tiền mặt khi nhận hàng. Quý khách được kiểm tra tem niêm phong trước khi thanh toán.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Xác nhận thanh toán</button>
+        </form>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card border p-3">
+            <h3 class="h6 mb-3">Tóm tắt đơn hàng</h3>
+            <ul class="list-group list-group-flush mb-3">
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>@item.ProductName × @item.Quantity</span>
+                        <span class="font-monospace">@item.Subtotal.ToVnd()</span>
+                    </li>
+                }
+            </ul>
+            <div class="d-flex justify-content-between small mb-1">
+                <span>Tạm tính</span>
+                <span class="font-monospace">@Model.Cart.TotalPrice.ToVnd()</span>
+            </div>
+            @if (Model.DiscountAmount > 0)
+            {
+                <div class="d-flex justify-content-between small text-success mb-1">
+                    <span>Giảm giá (@Model.CouponCode)</span>
+                    <span class="font-monospace">-@Model.DiscountAmount.ToVnd()</span>
+                </div>
+            }
+            <hr />
+            <div class="d-flex justify-content-between fw-semibold">
+                <span>Thanh toán</span>
+                <price value="@Model.FinalTotal"></price>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const cardBox = document.getElementById("mvcCardBox");
+            const qrBox = document.getElementById("mvcQrBox");
+            const codBox = document.getElementById("mvcCodBox");
+            const syncPay = () => {
+                const val = document.querySelector("input[name='PaymentMethod']:checked")?.value || "Card";
+                cardBox.classList.toggle("d-none", val !== "Card");
+                qrBox.classList.toggle("d-none", val !== "VietQR");
+                codBox.classList.toggle("d-none", val !== "COD");
+            };
+            document.querySelectorAll("input[name='PaymentMethod']").forEach(r => r.addEventListener("change", syncPay));
+            syncPay();
+
+            const num = document.getElementById("mvcCardNumber");
+            const exp = document.getElementById("mvcCardExpiry");
+            const holder = document.getElementById("mvcCardHolder");
+            num?.addEventListener("input", () => {
+                const d = num.value.replace(/\D/g, "").slice(0, 16);
+                num.value = d.replace(/(.{4})/g, "$1 ").trim();
+            });
+            exp?.addEventListener("input", () => {
+                const d = exp.value.replace(/\D/g, "").slice(0, 4);
+                exp.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+            });
+            holder?.addEventListener("input", () => holder.value = holder.value.toUpperCase());
+        })();
+    </script>
+}

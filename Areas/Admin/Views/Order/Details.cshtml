@@ -1,0 +1,50 @@
+@model Order
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.Id}";
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+
+<div class="card border p-3 mb-3">
+    <p class="mb-1"><strong>Khách hàng:</strong> @Model.ApplicationUser?.FullName (@Model.ApplicationUser?.Email)</p>
+    <p class="mb-1"><strong>Địa chỉ:</strong> @Model.ShippingAddress · <strong>SĐT:</strong> @Model.PhoneNumber</p>
+    <p class="mb-3"><strong>Tổng tiền:</strong> <price value="@Model.TotalPrice"></price></p>
+
+    <form asp-action="UpdateStatus" method="post" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label for="statusSelect" class="form-label mb-0">Trạng thái:</label>
+        <select id="statusSelect" name="status" class="form-select" style="width:220px;">
+            @foreach (var s in SD.AllOrderStatuses)
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Cập nhật</button>
+        <a asp-action="Index" class="btn btn-outline-secondary ms-auto">Quay lại</a>
+    </form>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Sản phẩm</th>
+            <th class="text-end">Đơn giá</th>
+            <th class="text-end">Số lượng</th>
+            <th class="text-end">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model.OrderDetails)
+        {
+            <tr>
+                <td>@(d.Product?.Name ?? $"SP #{d.ProductId}")</td>
+                <td class="text-end font-monospace">@d.Price.ToVnd()</td>
+                <td class="text-end font-monospace">@d.Quantity</td>
+                <td class="text-end font-monospace">@((d.Price * d.Quantity).ToVnd())</td>
+            </tr>
+        }
+    </tbody>
+</table>

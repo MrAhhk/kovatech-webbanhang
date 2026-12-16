@@ -1,0 +1,32 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Mã đơn</th>
+            <th>Khách hàng</th>
+            <th>Ngày đặt</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Tổng tiền</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td class="font-monospace">#@o.Id</td>
+                <td>@(o.ApplicationUser?.FullName ?? o.ApplicationUser?.Email)</td>
+                <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                <td><span class="badge bg-secondary">@o.Status</span></td>
+                <td class="text-end"><price value="@o.TotalPrice"></price></td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Xử lý</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

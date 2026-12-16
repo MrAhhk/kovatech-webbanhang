@@ -1,0 +1,42 @@
+@model Order
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.Id}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Chi tiết đơn hàng #@Model.Id</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+</div>
+
+<div class="card border p-3 mb-3">
+    <p class="mb-1"><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+    <p class="mb-1"><strong>Trạng thái:</strong> @Model.Status</p>
+    <p class="mb-1"><strong>Địa chỉ:</strong> @Model.ShippingAddress · <strong>SĐT:</strong> @Model.PhoneNumber</p>
+    @if (!string.IsNullOrWhiteSpace(Model.CouponCode))
+    {
+        <p class="mb-1"><strong>Mã giảm giá:</strong> @Model.CouponCode (-@Model.DiscountAmount.ToVnd())</p>
+    }
+    <p class="mb-0"><strong>Tổng thanh toán:</strong> <price value="@Model.TotalPrice"></price></p>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Sản phẩm</th>
+            <th class="text-end">Đơn giá</th>
+            <th class="text-end">Số lượng</th>
+            <th class="text-end">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model.OrderDetails)
+        {
+            <tr>
+                <td>@(d.Product?.Name ?? $"SP #{d.ProductId}")</td>
+                <td class="text-end font-monospace">@d.Price.ToVnd()</td>
+                <td class="text-end font-monospace">@d.Quantity</td>
+                <td class="text-end font-monospace">@((d.Price * d.Quantity).ToVnd())</td>
+            </tr>
+        }
+    </tbody>
+</table>

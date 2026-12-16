@@ -1,0 +1,27 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <img src="@(Model.ImageUrl ?? "/images/no-image.png")" alt="@Model.Name" class="img-fluid rounded border mb-3" />
+        @if (Model.Images.Any())
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var img in Model.Images)
+                {
+                    <img src="@img.Url" width="84" class="rounded border" />
+                }
+            </div>
+        }
+    </div>
+    <div class="col-md-7">
+        <h2>@Model.Name</h2>
+        <p class="text-secondary">Danh mục: <strong>@Model.Category?.Name</strong> · Tồn kho: <strong>@Model.StockQuantity</strong></p>
+        <p class="fs-4"><price value="@Model.Price"></price></p>
+        <p>@Model.Description</p>
+        <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary">Sửa</a>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+</div>

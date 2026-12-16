@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:5050
+
+### 1. Lấy danh sách sản phẩm (phân trang)
+GET {{baseUrl}}/api/products?page=1&pageSize=6
+
+### 2. Tìm kiếm sản phẩm
+GET {{baseUrl}}/api/products?keyword=Laptop&categoryId=1
+
+### 3. Lấy chi tiết sản phẩm
+GET {{baseUrl}}/api/products/1
+
+### 4. Lấy danh sách danh mục
+GET {{baseUrl}}/api/categories
+
+### 5. Đăng nhập lấy JWT Token (Admin)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@webbanhang.com",
+  "password": "Admin@123"
+}
+
+### 6. Tạo sản phẩm mới qua API (cần JWT Admin)
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Chuột Gaming Pro",
+  "price": 1290000,
+  "description": "Cảm biến 26000 DPI, trọng lượng 59g",
+  "stockQuantity": 15,
+  "categoryId": 3
+}

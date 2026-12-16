@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
+<div class="d-flex align-items-center gap-2">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <span class="small text-secondary">Xin chào, <strong>@User.Identity?.Name</strong></span>
+        <form asp-area="Identity" asp-page="/Account/Logout" method="post"
+              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" class="d-inline">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Đăng xuất</button>
+        </form>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary btn-sm" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
+        <a class="btn btn-primary btn-sm" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
+    }
+</div>

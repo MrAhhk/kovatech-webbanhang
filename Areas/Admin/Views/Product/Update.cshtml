@@ -1,0 +1,72 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = "Cập nhật sản phẩm";
+}
+
+<form asp-action="Update" method="post" enctype="multipart/form-data" class="col-md-7">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ImageUrl" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="StockQuantity" class="form-label"></label>
+            <input asp-for="StockQuantity" class="form-control" />
+            <span asp-validation-for="StockQuantity" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageFile" class="form-label">Ảnh đại diện (để trống nếu giữ ảnh cũ)</label>
+        @if (Model.ImageUrl is not null)
+        {
+            <img src="@Model.ImageUrl" width="120" class="d-block mb-2 rounded border" />
+        }
+        <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+        <span asp-validation-for="ImageFile" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageFiles" class="form-label">Thêm ảnh phụ</label>
+        @if (Model.ExistingImages.Any())
+        {
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                @foreach (var img in Model.ExistingImages)
+                {
+                    <img src="@img.Url" width="72" class="rounded border" />
+                }
+            </div>
+        }
+        <input asp-for="ImageFiles" type="file" accept="image/*" multiple class="form-control" />
+        <span asp-validation-for="ImageFiles" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Cập nhật</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+
+@section Scripts {
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Gọi RESTful API bằng Fetch";
+}
+
+<div class="d-flex justify-content-between align-items-baseline mb-3">
+    <h2 class="h4 mb-0">Danh sách sản phẩm qua RESTful API</h2>
+    <span id="apiStatus" class="small text-secondary font-monospace">Đang tải...</span>
+</div>
+
+<div class="row g-2 mb-4">
+    <div class="col-md-7">
+        <input id="apiSearch" type="search" class="form-control" placeholder="Tìm sản phẩm qua /api/products" />
+    </div>
+    <div class="col-md-5">
+        <select id="apiCategory" class="form-select">
+            <option value="">-- Tất cả danh mục --</option>
+        </select>
+    </div>
+</div>
+
+<div id="apiProductGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3"></div>
+
+<nav class="mt-4" aria-label="Phân trang API">
+    <ul id="apiPagination" class="pagination"></ul>
+</nav>
+
+@section Scripts {
+    <script src="~/js/api-demo.js" asp-append-version="true"></script>
+}

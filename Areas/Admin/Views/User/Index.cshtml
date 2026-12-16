@@ -1,0 +1,52 @@
+@model List<(ApplicationUser User, IList<string> Roles)>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Email</th>
+            <th>Họ tên</th>
+            <th>Vai trò</th>
+            <th>Trạng thái</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var (u, roles) in Model)
+        {
+            var isLocked = u.LockoutEnd is not null && u.LockoutEnd > DateTimeOffset.UtcNow;
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.FullName</td>
+                <td>
+                    @foreach (var r in roles)
+                    {
+                        <span class="badge @(r == SD.Role_Admin ? "bg-danger" : "bg-secondary") me-1">@r</span>
+                    }
+                </td>
+                <td>
+                    <span class="badge @(isLocked ? "bg-warning text-dark" : "bg-success")">
+                        @(isLocked ? "Đã khóa" : "Hoạt động")
+                    </span>
+                </td>
+                <td class="text-end">
+                    <form asp-action="ToggleAdmin" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Đổi quyền Admin</button>
+                    </form>
+                    <form asp-action="ToggleLock" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-warning">@(isLocked ? "Mở khóa" : "Khóa")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

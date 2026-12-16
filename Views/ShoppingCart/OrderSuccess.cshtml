@@ -1,0 +1,16 @@
+@model Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="card border p-4">
+    <h2 class="h4 text-success mb-2">Đặt hàng thành công (#@Model.Id)</h2>
+    <p class="text-secondary mb-3">Cảm ơn bạn đã đặt hàng. Đơn hàng đang ở trạng thái: <strong>@Model.Status</strong>.</p>
+    <p class="mb-1"><strong>Địa chỉ giao hàng:</strong> @Model.ShippingAddress</p>
+    <p class="mb-3"><strong>Tổng thanh toán:</strong> <price value="@Model.TotalPrice"></price></p>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Order" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary">Xem chi tiết đơn</a>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
+    </div>
+</div>

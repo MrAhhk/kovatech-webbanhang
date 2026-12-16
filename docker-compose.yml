@@ -1,0 +1,24 @@
+services:
+  webbanhang:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kovatech-webbanhang:latest
+    container_name: kovatech-webbanhang
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - DatabaseProvider=Sqlite
+      - ConnectionStrings__SqliteConnection=Data Source=/app/data/WebBanHang.db
+      - Seed__EnableDemoAccounts=true
+      - Seed__AdminEmail=admin@webbanhang.com
+      - Seed__AdminPassword=Admin@123
+      - Jwt__Key=WebBanHang_SuperSecret_JWT_Key_2026_Min32Chars!
+    volumes:
+      - webbanhang_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  webbanhang_data:

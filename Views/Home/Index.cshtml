@@ -1,0 +1,93 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Thiết bị công nghệ chính hãng";
+}
+
+<section class="ali-hero" aria-label="Danh mục và nổi bật">
+    <aside class="hero-panel">
+        <h2 class="h6 fw-semibold mb-3">Danh mục</h2>
+        <div class="list-group list-group-flush small">
+            <a asp-action="Index" class="list-group-item list-group-item-action border-0 rounded px-2 @(Model.CategoryId is null ? "active" : "")">Tất cả sản phẩm</a>
+            <a asp-action="Index" asp-route-categoryId="1" class="list-group-item list-group-item-action border-0 rounded px-2 @(Model.CategoryId == 1 ? "active" : "")">Laptop văn phòng</a>
+            <a asp-action="Index" asp-route-categoryId="2" class="list-group-item list-group-item-action border-0 rounded px-2 @(Model.CategoryId == 2 ? "active" : "")">Điện thoại flagship</a>
+            <a asp-action="Index" asp-route-categoryId="3" class="list-group-item list-group-item-action border-0 rounded px-2 @(Model.CategoryId == 3 ? "active" : "")">Phụ kiện &amp; Màn hình</a>
+        </div>
+    </aside>
+
+    <div class="hero-banner">
+        <div>
+            <span class="hero-kicker">NGUỒN HÀNG CHÍNH HÃNG · BẢO HÀNH 24 THÁNG</span>
+            <h2 class="h3 fw-semibold mt-2 mb-2">Phần cứng chuẩn studio cho cá nhân &amp; doanh nghiệp</h2>
+            <p class="small mb-0" style="color:var(--hero-muted);max-width:52ch;">Đầy đủ hóa đơn VAT, kiểm tra hàng trước khi thanh toán, giao nhanh 2 giờ tại TP.HCM và Hà Nội.</p>
+        </div>
+        <div class="hero-stats">
+            <div><strong>100%</strong>Chính hãng nguyên seal</div>
+            <div><strong>7 ngày</strong>Đổi mới phần cứng</div>
+            <div><strong>24 tháng</strong>Bảo hành điện tử</div>
+        </div>
+    </div>
+
+    <aside class="hero-panel d-flex flex-column justify-content-between">
+        <div>
+            <h2 class="h6 fw-semibold mb-3">Bảo vệ người mua</h2>
+            <ul class="list-unstyled small text-secondary d-grid gap-2 mb-3">
+                <li><i class="fa-solid fa-circle-check me-2" style="color:var(--accent);" aria-hidden="true"></i>Hoàn tiền 100% nếu sai mô tả</li>
+                <li><i class="fa-solid fa-circle-check me-2" style="color:var(--accent);" aria-hidden="true"></i>Kiểm tra tem khi nhận hàng</li>
+                <li><i class="fa-solid fa-circle-check me-2" style="color:var(--accent);" aria-hidden="true"></i>Hỗ trợ kỹ thuật 08:30 – 21:00</li>
+            </ul>
+        </div>
+        <div class="p-2 rounded border small bg-body-tertiary">
+            Mã giảm giá: <code>GIAM10</code> (10%) · <code>TECH20</code> (20%)
+        </div>
+    </aside>
+</section>
+
+<div id="catalogGrid" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-baseline gap-3">
+        <h2 class="h5 mb-0 fw-semibold">Sản phẩm đề xuất</h2>
+        <span class="small text-secondary font-monospace">@Model.TotalItems sản phẩm</span>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="keyword" value="@Model.Keyword" />
+        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+        <select name="sortOrder" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Sắp xếp theo giá">
+            <option value="">Sắp xếp: Nổi bật</option>
+            <option value="price-asc" selected="@(Model.SortOrder == "price-asc")">Giá: Thấp đến cao</option>
+            <option value="price-desc" selected="@(Model.SortOrder == "price-desc")">Giá: Cao đến thấp</option>
+        </select>
+    </form>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-secondary">Không tìm thấy sản phẩm phù hợp</div>
+}
+else
+{
+    <div class="products-grid">
+        @foreach (var item in Model.Items)
+        {
+            <partial name="_ProductCard" model="item" />
+        }
+    </div>
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4" aria-label="Phân trang sản phẩm">
+        <ul class="pagination">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-keyword="@Model.Keyword"
+                       asp-route-categoryId="@Model.CategoryId"
+                       asp-route-sortOrder="@Model.SortOrder">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
