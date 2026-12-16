@@ -1,18 +1,21 @@
 # KovaTech — ASP.NET Core MVC E-Commerce & RESTful API (.NET 10)
 
-Website bán thiết bị công nghệ xây dựng với **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core**, **ASP.NET Core Identity**, **Giỏ hàng & Thanh toán**, **Khu vực quản trị (Area Admin)** và **RESTful API + OpenAPI/Scalar**.
+Website bán thiết bị công nghệ xây dựng bằng **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core**, **ASP.NET Core Identity**, **Giỏ hàng & Thanh toán (Thẻ quốc tế / VietQR / COD)**, **Khu vực quản trị (Area Admin)** và **RESTful API + OpenAPI/Scalar**.
 
 - **Bản demo giao diện tĩnh (Netlify):** https://kovatech-store.netlify.app/
+- **Trang tải bản chạy 1-click (GitHub Releases):** https://github.com/MrAhhk/kovatech-webbanhang/releases/tag/v1.0.0
 
 ---
 
 ## Tải và mở đúng 1 lần là chạy (Windows 10/11 64-bit)
 
-**Không cần giải nén · Không cần gõ lệnh · Không cần cài .NET, SQL Server hay Docker.**
+**Không cần giải nén · Không cần gõ lệnh · Không cần cài .NET SDK, SQL Server hay Docker.**
 
-1. Bấm tải duy nhất 1 file: **[KovaTech-Store.exe](https://github.com/MrAhhk/kovatech-webbanhang/releases/latest/download/KovaTech-Store.exe)**
-2. Bấm đúp mở **`KovaTech-Store.exe`** (nếu Windows SmartScreen hiện cảnh báo, chọn *More info → Run anyway*).
-3. Trình duyệt tự động mở **http://localhost:5050** sau 1–2 giây.
+1. Bấm tải duy nhất 1 file: **[KovaTech-Store.exe](https://github.com/MrAhhk/kovatech-webbanhang/releases/latest/download/KovaTech-Store.exe)** (`~58 MB`, đã nhúng sẵn `.NET 10 Runtime`, `SQLite` và toàn bộ giao diện/ảnh).
+2. Bấm đúp mở **`KovaTech-Store.exe`** (nếu Windows SmartScreen hiện cảnh báo, chọn **More info → Run anyway**).
+3. Ứng dụng tự động chọn cổng trống (`5050`–`5099`), tự tạo database + dữ liệu mẫu và **tự mở trình duyệt** sau 1–2 giây.
+
+> *Dự phòng:* Nếu muốn bản thư mục kèm file `.bat`, tải **[KovaTech-Portable-Win64.zip](https://github.com/MrAhhk/kovatech-webbanhang/releases/latest/download/KovaTech-Portable-Win64.zip)**, giải nén và bấm đúp `Run-KovaTech.bat`.
 
 ---
 
@@ -24,10 +27,9 @@ Website bán thiết bị công nghệ xây dựng với **ASP.NET Core MVC (.NE
 | **Khách hàng** | `customer@webbanhang.com` | `Customer@123` |
 
 - **Trang bán hàng:** `http://localhost:5050/`
-- **Quản trị (Area Admin):** `http://localhost:5050/Admin/Product`
-- **Giỏ hàng & Thanh toán (Thẻ quốc tế / VietQR / COD):** `http://localhost:5050/ShoppingCart`
+- **Quản trị (Area Admin):** `http://localhost:5050/Admin/Product` (đăng nhập tài khoản Admin → bấm **Quản trị**)
+- **Giỏ hàng & Thanh toán:** `http://localhost:5050/ShoppingCart` (hỗ trợ mã giảm giá `GIAM10` -10%, `TECH20` -20%)
 - **RESTful API:** `GET /api/products`, `GET /api/categories`, `POST /api/auth/login`
-- **Mã giảm giá:** `GIAM10` (giảm 10%) · `TECH20` (giảm 20%)
 
 ---
 
@@ -42,3 +44,5 @@ docker compose up --build -d
 # Hoặc chạy từ mã nguồn (.NET 10 SDK)
 dotnet run --launch-profile http
 ```
+
+> Muốn chuyển từ SQLite sang SQL Server (LocalDB / SQLEXPRESS): đổi `"DatabaseProvider": "SqlServer"` trong `appsettings.json` và cập nhật chuỗi `DefaultConnection`.
