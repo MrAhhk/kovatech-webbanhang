@@ -41,7 +41,20 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 var inContainer = string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
 if (!inContainer && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase)))
 {
-    builder.WebHost.UseUrls("http://localhost:5050");
+    int chosenPort = 5050;
+    for (int port = 5050; port <= 5099; port++)
+    {
+        try
+        {
+            using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, port);
+            listener.Start();
+            listener.Stop();
+            chosenPort = port;
+            break;
+        }
+        catch { }
+    }
+    builder.WebHost.UseUrls($"http://localhost:{chosenPort}");
 }
 
 var dbProvider = builder.Configuration["DatabaseProvider"] ?? "Sqlite";
@@ -203,6 +216,12 @@ if (!inContainer && Environment.GetEnvironmentVariable("KOVATECH_NO_BROWSER") !=
     app.Lifetime.ApplicationStarted.Register(() =>
     {
         var url = app.Urls.FirstOrDefault(u => u.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) ?? "http://localhost:5050";
+        Console.WriteLine();
+        Console.WriteLine("==================================================");
+        Console.WriteLine($"  KovaTech Store dang chay tai: {url}");
+        Console.WriteLine("  Admin: admin@webbanhang.com / Admin@123");
+        Console.WriteLine("  Giu cua so nay mo khi su dung (Ctrl+C de tat).");
+        Console.WriteLine("==================================================");
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -215,4 +234,18 @@ if (!inContainer && Environment.GetEnvironmentVariable("KOVATECH_NO_BROWSER") !=
     });
 }
 
-app.Run();
+try
+{
+    app.Run();
+}
+catch (Exception ex)
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine("Loi khoi dong KovaTech: " + ex.Message);
+    Console.ResetColor();
+    if (!inContainer && Environment.GetEnvironmentVariable("KOVATECH_NO_BROWSER") != "1")
+    {
+        Console.WriteLine("Nhan phim bat ky de dong...");
+        Console.ReadKey();
+    }
+}
