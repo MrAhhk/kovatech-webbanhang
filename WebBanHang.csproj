@@ -25,4 +25,10 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.*" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\css\**" LogicalName="wwwroot/css/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="wwwroot\js\**" LogicalName="wwwroot/js/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="wwwroot\images\logo.svg;wwwroot\images\no-image.png;wwwroot\images\sp*.webp" LogicalName="wwwroot/images/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

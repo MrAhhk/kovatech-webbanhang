@@ -13,13 +13,43 @@ using WebBanHang.Models;
 using WebBanHang.Repositories;
 using WebBanHang.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+var defaultWebRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+if (!File.Exists(Path.Combine(defaultWebRoot, "css", "site-theme.css")))
+{
+    var asm = typeof(Program).Assembly;
+    foreach (var resName in asm.GetManifestResourceNames().Where(n => n.StartsWith("wwwroot/", StringComparison.OrdinalIgnoreCase)))
+    {
+        var relPath = resName["wwwroot/".Length..].Replace('/', Path.DirectorySeparatorChar);
+        var targetPath = Path.Combine(defaultWebRoot, relPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+        if (!File.Exists(targetPath))
+        {
+            using var src = asm.GetManifestResourceStream(resName);
+            using var dst = File.Create(targetPath);
+            src?.CopyTo(dst);
+        }
+    }
+}
 
-var dbProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory,
+    WebRootPath = defaultWebRoot
+});
+
+var inContainer = string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
+if (!inContainer && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase)))
+{
+    builder.WebHost.UseUrls("http://localhost:5050");
+}
+
+var dbProvider = builder.Configuration["DatabaseProvider"] ?? "Sqlite";
+var sqliteConn = builder.Configuration.GetConnectionString("SqliteConnection") ?? "Data Source=WebBanHang.db";
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     if (string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase))
-        options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection"));
+        options.UseSqlite(sqliteConn);
     else
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
@@ -109,7 +139,8 @@ else
     app.UseHsts();
 }
 
-if (!string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase))
+var hasHttps = (Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? string.Empty).Contains("https://", StringComparison.OrdinalIgnoreCase);
+if (!inContainer && hasHttps)
 {
     app.UseHttpsRedirection();
 }
@@ -144,19 +175,44 @@ using (var scope = app.Services.CreateScope())
 
 await DbSeeder.SeedAsync(app.Services, app.Configuration, app.Environment);
 
-app.MapStaticAssets();
+var hasStaticManifest = File.Exists(Path.Combine(AppContext.BaseDirectory, "WebBanHang.staticwebassets.endpoints.json"));
+if (hasStaticManifest)
+{
+    app.MapStaticAssets();
+}
 
-app.MapControllerRoute(
+var areasRoute = app.MapControllerRoute(
     name: "areas",
-    pattern: "{area:exists}/{controller=Product}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{area:exists}/{controller=Product}/{action=Index}/{id?}");
 
-app.MapControllerRoute(
+var defaultRoute = app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-app.MapRazorPages()
-    .WithStaticAssets();
+var razorPages = app.MapRazorPages();
+
+if (hasStaticManifest)
+{
+    areasRoute.WithStaticAssets();
+    defaultRoute.WithStaticAssets();
+    razorPages.WithStaticAssets();
+}
+
+if (!inContainer && Environment.GetEnvironmentVariable("KOVATECH_NO_BROWSER") != "1")
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var url = app.Urls.FirstOrDefault(u => u.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) ?? "http://localhost:5050";
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = url,
+                UseShellExecute = true
+            });
+        }
+        catch { }
+    });
+}
 
 app.Run();

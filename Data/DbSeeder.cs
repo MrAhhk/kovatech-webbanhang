@@ -20,7 +20,7 @@ public static class DbSeeder
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
 
-        if (env.IsDevelopment() || config.GetValue<bool>("Seed:EnableDemoAccounts"))
+        if (env.IsDevelopment() || config.GetValue<bool?>("Seed:EnableDemoAccounts") != false)
         {
             var adminEmail = config["Seed:AdminEmail"] ?? "admin@webbanhang.com";
             var adminPassword = config["Seed:AdminPassword"] ?? "Admin@123";
