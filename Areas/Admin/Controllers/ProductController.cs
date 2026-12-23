@@ -10,7 +10,7 @@ using WebBanHang.Services;
 namespace WebBanHang.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = SD.Policy_AdminOnly)]
+[Authorize(Policy = SD.Policy_ManageOrders)]
 public class ProductController(
     IProductRepository productRepository,
     ICategoryRepository categoryRepository,
@@ -160,6 +160,7 @@ public class ProductController(
         }
     }
 
+    [Authorize(Policy = SD.Policy_DeleteProducts)]
     public async Task<IActionResult> Delete(int id)
     {
         var product = await productRepository.GetByIdAsync(id);
@@ -169,6 +170,7 @@ public class ProductController(
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = SD.Policy_DeleteProducts)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         await productRepository.SoftDeleteAsync(id);
@@ -176,6 +178,7 @@ public class ProductController(
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Policy = SD.Policy_DeleteProducts)]
     public async Task<IActionResult> Trash()
     {
         var deleted = await productRepository.GetDeletedAsync();
@@ -184,6 +187,7 @@ public class ProductController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = SD.Policy_DeleteProducts)]
     public async Task<IActionResult> Restore(int id)
     {
         await productRepository.RestoreAsync(id);
@@ -193,6 +197,7 @@ public class ProductController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = SD.Policy_DeleteProducts)]
     public async Task<IActionResult> PermanentDelete(int id)
     {
         var product = await productRepository.GetByIdAsync(id, includeDeleted: true);

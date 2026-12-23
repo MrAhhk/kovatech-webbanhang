@@ -46,6 +46,27 @@ public class UserController(UserManager<ApplicationUser> userManager) : Controll
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleEmployee(string id)
+    {
+        var user = await userManager.FindByIdAsync(id);
+        if (user is null) return NotFound();
+
+        if (await userManager.IsInRoleAsync(user, SD.Role_Employee))
+        {
+            await userManager.RemoveFromRoleAsync(user, SD.Role_Employee);
+            TempData["Message"] = $"Đã gỡ vai trò Employee của {user.Email}";
+        }
+        else
+        {
+            await userManager.AddToRoleAsync(user, SD.Role_Employee);
+            TempData["Message"] = $"Đã cấp vai trò Employee cho {user.Email}";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleLock(string id)
     {
         var user = await userManager.FindByIdAsync(id);

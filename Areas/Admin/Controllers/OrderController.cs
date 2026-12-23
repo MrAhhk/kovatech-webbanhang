@@ -7,7 +7,7 @@ using WebBanHang.Helpers;
 namespace WebBanHang.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = SD.Policy_AdminOnly)]
+[Authorize(Policy = SD.Policy_ManageOrders)]
 public class OrderController(ApplicationDbContext context) : Controller
 {
     public async Task<IActionResult> Index()

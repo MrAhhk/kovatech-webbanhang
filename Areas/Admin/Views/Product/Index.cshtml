@@ -1,6 +1,9 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model ProductListViewModel
 @{
     ViewData["Title"] = "Quản lý sản phẩm";
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, SD.Policy_DeleteProducts)).Succeeded;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -52,7 +55,10 @@
                 <td class="text-end">
                     <a asp-action="Display" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Xem</a>
                     <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                    @if (canDelete)
+                    {
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                    }
                 </td>
             </tr>
         }

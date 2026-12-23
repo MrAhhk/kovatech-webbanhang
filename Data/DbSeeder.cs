@@ -14,7 +14,7 @@ public static class DbSeeder
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        foreach (var role in new[] { SD.Role_Admin, SD.Role_Customer })
+        foreach (var role in new[] { SD.Role_Admin, SD.Role_Employee, SD.Role_Customer })
         {
             if (!await roleManager.RoleExistsAsync(role))
                 await roleManager.CreateAsync(new IdentityRole(role));
@@ -38,6 +38,22 @@ public static class DbSeeder
                 var res = await userManager.CreateAsync(admin, adminPassword);
                 if (res.Succeeded)
                     await userManager.AddToRoleAsync(admin, SD.Role_Admin);
+            }
+
+            const string employeeEmail = "employee@webbanhang.com";
+            if (await userManager.FindByEmailAsync(employeeEmail) is null)
+            {
+                var employee = new ApplicationUser
+                {
+                    UserName = employeeEmail,
+                    Email = employeeEmail,
+                    EmailConfirmed = true,
+                    FullName = "Nhân viên đơn hàng",
+                    Address = "475A Điện Biên Phủ, Bình Thạnh, TP.HCM"
+                };
+                var res = await userManager.CreateAsync(employee, "Employee@123");
+                if (res.Succeeded)
+                    await userManager.AddToRoleAsync(employee, SD.Role_Employee);
             }
 
             const string customerEmail = "customer@webbanhang.com";

@@ -76,6 +76,10 @@
                 {
                     <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="text-danger fw-semibold">Quản trị</a>
                 }
+                else if (User.IsInRole(SD.Role_Employee))
+                {
+                    <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="text-primary fw-semibold">Quản lý đơn hàng</a>
+                }
             </div>
         </nav>
 

@@ -74,6 +74,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
         options.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole>()
+    .AddErrorDescriber<VietnameseIdentityErrorDescriber>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -101,6 +102,8 @@ builder.Services.AddAuthentication()
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(SD.Policy_AdminOnly, policy => policy.RequireRole(SD.Role_Admin));
+    options.AddPolicy(SD.Policy_ManageOrders, policy => policy.RequireRole(SD.Role_Admin, SD.Role_Employee));
+    options.AddPolicy(SD.Policy_DeleteProducts, policy => policy.RequireRole(SD.Role_Admin));
 });
 
 builder.Services.AddControllersWithViews();

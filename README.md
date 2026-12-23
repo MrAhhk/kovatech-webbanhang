@@ -24,7 +24,8 @@ Website bán thiết bị công nghệ xây dựng bằng **ASP.NET Core MVC (.N
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
 | **Quản trị (Admin)** | `admin@webbanhang.com` | `Admin@123` |
-| **Khách hàng** | `customer@webbanhang.com` | `Customer@123` |
+| **Nhân viên (Employee)** | `employee@webbanhang.com` | `Employee@123` |
+| **Khách hàng (Customer)** | `customer@webbanhang.com` | `Customer@123` |
 
 - **Trang bán hàng:** `http://localhost:5050/`
 - **Quản trị (Area Admin):** `http://localhost:5050/Admin/Product` (đăng nhập tài khoản Admin → bấm **Quản trị**)
