@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: kovatech-webbanhang
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DatabaseProvider
+        value: Postgres
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kovatech-postgres
+          property: connectionString
+      - key: Seed__EnableDemoAccounts
+        value: "true"
+      - key: Identity__RequireConfirmedAccount
+        value: "true"
+      - key: Authentication__Google__ClientId
+        sync: false
+      - key: Authentication__Google__ClientSecret
+        sync: false
+      - key: Smtp__Host
+        value: smtp.gmail.com
+      - key: Smtp__Port
+        value: "587"
+      - key: Smtp__Username
+        sync: false
+      - key: Smtp__Password
+        sync: false
+
+databases:
+  - name: kovatech-postgres
+    plan: free
+    databaseName: kovatech
+    user: kovatech

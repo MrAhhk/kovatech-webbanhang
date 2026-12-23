@@ -46,4 +46,17 @@ docker compose up --build -d
 dotnet run --launch-profile http
 ```
 
-> Muốn chuyển từ SQLite sang SQL Server (LocalDB / SQLEXPRESS): đổi `"DatabaseProvider": "SqlServer"` trong `appsettings.json` và cập nhật chuỗi `DefaultConnection`.
+> **Chuyển sang PostgreSQL thật (Neon / Supabase / Render / Railway):**
+> Đặt biến môi trường `DATABASE_URL=postgres://user:pass@host:5432/dbname` (hoặc đặt `"DatabaseProvider": "Postgres"` và `ConnectionStrings:PostgresConnection` trong `appsettings.json` / User Secrets).
+>
+> **Cấu hình Google Login (4.5.6) & Gửi Email SMTP (4.5.7):**
+> ```powershell
+> dotnet user-secrets set "Authentication:Google:ClientId" "<YOUR_GOOGLE_CLIENT_ID>"
+> dotnet user-secrets set "Authentication:Google:ClientSecret" "<YOUR_GOOGLE_CLIENT_SECRET>"
+> dotnet user-secrets set "Smtp:Username" "<YOUR_GMAIL>"
+> dotnet user-secrets set "Smtp:Password" "<YOUR_GMAIL_APP_PASSWORD>"
+> ```
+> Authorized redirect URI trên Google Cloud Console: `<BASE_URL>/signin-google`.
+>
+> **Deploy miễn phí kèm PostgreSQL thật (Render Blueprint):**
+> Repo có sẵn [`render.yaml`](render.yaml) và [`Dockerfile`](Dockerfile). Trên [Render.com](https://render.com) chọn **New → Blueprint**, kết nối repo GitHub này để tự tạo Web Service (.NET 10) + PostgreSQL database, sau đó dán 4 biến môi trường Google OAuth & SMTP.

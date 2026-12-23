@@ -27,7 +27,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Product>()
             .HasQueryFilter(p => !p.IsDeleted);
 
-        if (Database.IsSqlite())
+        if (Database.IsSqlite() || Database.IsNpgsql())
         {
             modelBuilder.Entity<Product>()
                 .Property(p => p.RowVersion)
@@ -80,7 +80,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 entry.Entity.UpdatedAt = now;
         }
 
-        if (Database.IsSqlite())
+        if (Database.IsSqlite() || Database.IsNpgsql())
         {
             foreach (var entry in ChangeTracker.Entries<Product>())
             {

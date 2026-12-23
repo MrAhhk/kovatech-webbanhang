@@ -1,0 +1,13 @@
+@page
+@model WebBanHang.Areas.Identity.Pages.Account.ConfirmEmailModel
+@{
+    ViewData["Title"] = "Xác nhận email";
+}
+
+<div class="col-md-6 mx-auto card border p-4 text-center">
+    <h2 class="h4 mb-3">Xác nhận email</h2>
+    <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger")">
+        @Model.StatusMessage
+    </div>
+    <a asp-page="./Login" class="btn btn-primary">Đi tới trang đăng nhập</a>
+</div>

@@ -1,10 +1,13 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Npgsql;
 using Scalar.AspNetCore;
 using WebBanHang.Data;
 using WebBanHang.Helpers;
@@ -12,6 +15,8 @@ using WebBanHang.Middleware;
 using WebBanHang.Models;
 using WebBanHang.Repositories;
 using WebBanHang.Services;
+
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var defaultWebRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
 if (!File.Exists(Path.Combine(defaultWebRoot, "css", "site-theme.css")))
@@ -57,19 +62,39 @@ if (!inContainer && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASP
     builder.WebHost.UseUrls($"http://localhost:{chosenPort}");
 }
 
-var dbProvider = builder.Configuration["DatabaseProvider"] ?? "Sqlite";
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+var postgresConn = !string.IsNullOrWhiteSpace(databaseUrl)
+    ? BuildNpgsqlConnectionString(databaseUrl)
+    : BuildNpgsqlConnectionString(builder.Configuration.GetConnectionString("PostgresConnection"));
+
+var dbProvider = !string.IsNullOrWhiteSpace(databaseUrl)
+    ? "Postgres"
+    : (builder.Configuration["DatabaseProvider"] ?? "Sqlite");
+
 var sqliteConn = builder.Configuration.GetConnectionString("SqliteConnection") ?? "Data Source=WebBanHang.db";
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    if (string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+    if (string.Equals(dbProvider, "Postgres", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(dbProvider, "PostgreSQL", StringComparison.OrdinalIgnoreCase))
+    {
+        if (string.IsNullOrWhiteSpace(postgresConn))
+            throw new InvalidOperationException("Chua cau hinh ConnectionStrings:PostgresConnection hoac bien moi truong DATABASE_URL.");
+        options.UseNpgsql(postgresConn);
+    }
+    else if (string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+    {
         options.UseSqlite(sqliteConn);
+    }
     else
+    {
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    }
 });
 
+var requireConfirmedAccount = builder.Configuration.GetValue<bool?>("Identity:RequireConfirmedAccount") ?? true;
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
-        options.SignIn.RequireConfirmedAccount = false;
+        options.SignIn.RequireConfirmedAccount = requireConfirmedAccount;
         options.Password.RequiredLength = 6;
         options.Password.RequireNonAlphanumeric = false;
     })
@@ -84,7 +109,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "WebBanHang_SuperSecret_JWT_Key_2026_Min32Chars!";
-builder.Services.AddAuthentication()
+var authBuilder = builder.Services.AddAuthentication()
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -98,6 +123,24 @@ builder.Services.AddAuthentication()
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
         };
     });
+
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authBuilder.AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+    });
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddAuthorization(options =>
 {
@@ -121,6 +164,9 @@ builder.Services.AddScoped<IProductRepository, EFProductRepository>();
 builder.Services.AddScoped<ICategoryRepository, EFCategoryRepository>();
 builder.Services.AddScoped<IImageStorage, LocalImageStorage>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddSingleton<DevEmailPreviewStore>();
+builder.Services.AddTransient<SmtpEmailSender>();
+builder.Services.AddTransient<IEmailSender>(sp => sp.GetRequiredService<SmtpEmailSender>());
 
 builder.Services.AddOpenApi();
 builder.Services.AddOutputCache();
@@ -141,6 +187,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseRequestLocalization("en-US");
 app.UseMiddleware<RequestTimingMiddleware>();
 
@@ -186,7 +233,14 @@ using (var scope = app.Services.CreateScope())
             if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
         }
     }
-    await db.Database.MigrateAsync();
+    if (db.Database.IsNpgsql())
+    {
+        await db.Database.EnsureCreatedAsync();
+    }
+    else
+    {
+        await db.Database.MigrateAsync();
+    }
 }
 
 await DbSeeder.SeedAsync(app.Services, app.Configuration, app.Environment);
@@ -251,4 +305,43 @@ catch (Exception ex)
         Console.WriteLine("Nhan phim bat ky de dong...");
         Console.ReadKey();
     }
+}
+
+static string BuildNpgsqlConnectionString(string? raw)
+{
+    if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+    var trimmed = raw.Trim();
+    if (!trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+        !trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        return trimmed;
+    }
+
+    var uri = new Uri(trimmed);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var csb = new NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.Port > 0 ? uri.Port : 5432,
+        Database = uri.AbsolutePath.TrimStart('/'),
+        Username = Uri.UnescapeDataString(userInfo[0]),
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+        SslMode = SslMode.Require
+    };
+
+    var query = uri.Query.TrimStart('?');
+    if (!string.IsNullOrWhiteSpace(query))
+    {
+        foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = pair.Split('=', 2);
+            if (kv.Length == 2 && string.Equals(kv[0], "sslmode", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Enum.TryParse<SslMode>(kv[1], true, out var mode))
+                    csb.SslMode = mode;
+            }
+        }
+    }
+
+    return csb.ConnectionString;
 }

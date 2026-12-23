@@ -1,0 +1,21 @@
+@page
+@model WebBanHang.Areas.Identity.Pages.Account.RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Xác nhận đăng ký";
+}
+
+<div class="col-md-6 mx-auto card border p-4">
+    <h2 class="h4 mb-3">Kiểm tra email để xác nhận tài khoản</h2>
+    <p class="mb-3">
+        Chúng tôi đã gửi liên kết xác nhận đến địa chỉ <strong>@Model.Email</strong>.
+        Vui lòng mở hộp thư (bao gồm cả thư mục Spam) và nhấn vào liên kết để kích hoạt tài khoản.
+    </p>
+    @if (!string.IsNullOrEmpty(Model.DevConfirmUrl))
+    {
+        <div class="alert alert-warning small">
+            <div class="fw-semibold mb-1">Chế độ kiểm thử cục bộ (chưa cấu hình SMTP):</div>
+            <a href="@Model.DevConfirmUrl" class="btn btn-sm btn-primary mt-1">Nhấn vào đây để xác nhận email ngay</a>
+        </div>
+    }
+    <a asp-page="./Login" class="btn btn-outline-secondary">Quay lại trang đăng nhập</a>
+</div>

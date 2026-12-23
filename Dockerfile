@@ -16,12 +16,11 @@ RUN mkdir -p /app/data /app/wwwroot/images
 
 COPY --from=build /app/publish .
 
-ENV ASPNETCORE_URLS=http://+:8080 \
-    DOTNET_RUNNING_IN_CONTAINER=true \
+ENV DOTNET_RUNNING_IN_CONTAINER=true \
     DatabaseProvider=Sqlite \
     ConnectionStrings__SqliteConnection="Data Source=/app/data/WebBanHang.db" \
     Seed__EnableDemoAccounts=true
 
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "WebBanHang.dll"]
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-8080} exec dotnet WebBanHang.dll"]

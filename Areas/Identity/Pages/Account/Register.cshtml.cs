@@ -1,15 +1,22 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text;
+using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
 using WebBanHang.Helpers;
 using WebBanHang.Models;
+using WebBanHang.Services;
 
 namespace WebBanHang.Areas.Identity.Pages.Account;
 
 public class RegisterModel(
     UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager) : PageModel
+    SignInManager<ApplicationUser> signInManager,
+    IEmailSender emailSender,
+    DevEmailPreviewStore devEmailPreview) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -58,6 +65,30 @@ public class RegisterModel(
         if (result.Succeeded)
         {
             await userManager.AddToRoleAsync(user, SD.Role_Customer);
+
+            var userId = await userManager.GetUserIdAsync(user);
+            var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
+            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var callbackUrl = Url.Page(
+                "/Account/ConfirmEmail",
+                pageHandler: null,
+                values: new { area = "Identity", userId, code, returnUrl = ReturnUrl },
+                protocol: Request.Scheme)!;
+
+            devEmailPreview.SetLink(Input.Email, callbackUrl);
+
+            await emailSender.SendEmailAsync(
+                Input.Email,
+                "Xác nhận tài khoản KovaTech Store",
+                $"<p>Xin chào <strong>{HtmlEncoder.Default.Encode(Input.FullName)}</strong>,</p>" +
+                $"<p>Vui lòng nhấn vào liên kết sau để xác nhận email đăng ký tài khoản tại KovaTech Store:</p>" +
+                $"<p><a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>Xác nhận email ngay</a></p>");
+
+            if (userManager.Options.SignIn.RequireConfirmedAccount)
+            {
+                return RedirectToPage("./RegisterConfirmation", new { email = Input.Email, returnUrl = ReturnUrl });
+            }
+
             await signInManager.SignInAsync(user, isPersistent: false);
             return LocalRedirect(ReturnUrl);
         }

@@ -12,7 +12,12 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager) : PageMode
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
+    public IList<AuthenticationScheme> ExternalLogins { get; set; } = [];
+
     public string? ReturnUrl { get; set; }
+
+    [TempData]
+    public string? StatusMessage { get; set; }
 
     public class InputModel
     {
@@ -31,17 +36,25 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager) : PageMode
     {
         ReturnUrl = returnUrl ?? Url.Content("~/");
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        ExternalLogins = (await signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
         ReturnUrl = returnUrl ?? Url.Content("~/");
+        ExternalLogins = (await signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
         if (!ModelState.IsValid) return Page();
 
         var result = await signInManager.PasswordSignInAsync(
             Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
 
         if (result.Succeeded) return LocalRedirect(ReturnUrl);
+        if (result.IsNotAllowed)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản chưa xác nhận email. Vui lòng kiểm tra hộp thư để xác nhận trước khi đăng nhập.");
+            return Page();
+        }
         if (result.IsLockedOut)
         {
             ModelState.AddModelError(string.Empty, "Tài khoản đang bị tạm khóa.");
