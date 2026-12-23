@@ -2,6 +2,8 @@
 
 Website bán thiết bị công nghệ xây dựng bằng **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core**, **ASP.NET Core Identity**, **Giỏ hàng & Thanh toán (Thẻ quốc tế / VietQR / COD)**, **Khu vực quản trị (Area Admin)** và **RESTful API + OpenAPI/Scalar**.
 
+- **Web Live (Vercel — ASP.NET Core .NET 10 + PostgreSQL thật):** https://kovatech-webbanhang.vercel.app/
+- **Backend Live (Render Docker + PostgreSQL):** https://kovatech-webbanhang.onrender.com/
 - **Bản demo giao diện tĩnh (Netlify):** https://kovatech-store.netlify.app/
 - **Trang tải bản chạy 1-click (GitHub Releases):** https://github.com/MrAhhk/kovatech-webbanhang/releases/tag/v1.0.0
 

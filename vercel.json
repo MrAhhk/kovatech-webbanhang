@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://kovatech-webbanhang.onrender.com/$1"
+    }
+  ]
+}
